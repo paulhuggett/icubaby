@@ -25,7 +25,7 @@ target_link_libraries (icubaby-exhaust-test PUBLIC icubaby)
 icubaby_setup_target (icubaby-exhaust-test)
 add_test (NAME icubaby-exhaust-test COMMAND icubaby-exhaust-test)
 
-if (TARGET gtest)
+if (ICUBABY_UNIT_TESTS AND TARGET gtest)
   set (ICUBABY_TEST_TARGET icubaby-unittests)
   set (ICUBABY_OUT_XML "${CMAKE_BINARY_DIR}/${ICUBABY_TEST_TARGET}.xml")
   add_custom_command (
@@ -38,4 +38,4 @@ if (TARGET gtest)
     BYPRODUCTS "${CMAKE_BINARY_DIR}/${ICUBABY_OUT_XML}"
     VERBATIM
   )
-endif (TARGET gtest)
+endif (ICUBABY_UNIT_TESTS AND TARGET gtest)

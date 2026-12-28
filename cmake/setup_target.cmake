@@ -35,7 +35,7 @@ function(icubaby_flag_if_available flag result)
   if (${flag_var})
     set(${result} ${flag} PARENT_SCOPE)
   else()
-    set(${result} "" PARENT_SCOPE)
+    unset(${result} PARENT_SCOPE)
   endif()
 endfunction()
 
