@@ -21,6 +21,6 @@
 # SOFTWARE.
 
 add_executable (ranges ranges.cpp)
-setup_target (ranges)
+icubaby_setup_target (ranges)
 target_link_libraries (ranges PUBLIC icubaby)
 add_test (NAME ranges COMMAND ranges)

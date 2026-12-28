@@ -33,7 +33,7 @@ add_executable (icubaby-unittests
   triangulator.hpp
   typed_test.hpp
 )
-setup_target (icubaby-unittests PEDANTIC $<NOT:$<BOOL:${ICUBABY_FUZZTEST}>>)
+icubaby_setup_target (icubaby-unittests PEDANTIC $<NOT:$<BOOL:${ICUBABY_FUZZTEST}>>)
 target_link_libraries (icubaby-unittests PUBLIC icubaby)
 
 target_compile_options (
