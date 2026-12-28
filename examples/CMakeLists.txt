@@ -22,7 +22,7 @@
 
 include (setup_target)
 
-function (add_example target)
+function (icubaby_add_example target)
   cmake_parse_arguments (
     arg # prefix
     "" # options
@@ -33,10 +33,10 @@ function (add_example target)
   set (actual_target "icubaby-example-${target}")
   add_executable ("${actual_target}" ${arg_SOURCES})
   target_link_libraries ("${actual_target}" PUBLIC icubaby)
-  setup_target ("${actual_target}")
-endfunction (add_example)
+  icubaby_setup_target ("${actual_target}")
+endfunction (icubaby_add_example)
 
-add_example (view-utf32-to-16 SOURCES view_utf32_to_16.cpp)
-add_example (bytes-to-utf8 SOURCES bytes_to_utf8.cpp)
-add_example (utf8-to-16-iterator SOURCES iterator.cpp)
-add_example (manual-bytes-to-utf8 SOURCES manual_bytes_to_utf8.cpp)
+icubaby_add_example (view-utf32-to-16 SOURCES view_utf32_to_16.cpp)
+icubaby_add_example (bytes-to-utf8 SOURCES bytes_to_utf8.cpp)
+icubaby_add_example (utf8-to-16-iterator SOURCES iterator.cpp)
+icubaby_add_example (manual-bytes-to-utf8 SOURCES manual_bytes_to_utf8.cpp)

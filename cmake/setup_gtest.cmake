@@ -21,7 +21,7 @@
 
 include (CheckCXXCompilerFlag)
 
-function (setup_gtest)
+function (icubaby_setup_gtest)
   # Tell gtest to link against the "Multi-threaded Debug DLL runtime library"
   # on Windows.
   set(gtest_force_shared_crt On CACHE BOOL "Always use msvcrt.dll")
@@ -48,4 +48,4 @@ function (setup_gtest)
       $<$<CXX_COMPILER_ID:IntelLLVM>:${gintelllvm_options}>
     )
   endforeach()
-endfunction(setup_gtest)
+endfunction(icubaby_setup_gtest)
