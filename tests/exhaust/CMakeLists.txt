@@ -22,7 +22,7 @@
 
 add_executable (icubaby-exhaust-test exhaust.cpp)
 target_link_libraries (icubaby-exhaust-test PUBLIC icubaby)
-setup_target (icubaby-exhaust-test)
+icubaby_setup_target (icubaby-exhaust-test)
 add_test (NAME icubaby-exhaust-test COMMAND icubaby-exhaust-test)
 
 if (TARGET gtest)

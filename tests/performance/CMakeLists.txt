@@ -28,6 +28,6 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 #===----------------------------------------------------------------------===//
 add_executable (performance performance.cpp)
-setup_target (performance)
+icubaby_setup_target (performance)
 target_link_libraries (performance PUBLIC icubaby)
 add_test (NAME performance COMMAND performance)
