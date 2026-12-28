@@ -28,10 +28,9 @@ project (icubaby
   LANGUAGES C CXX
 )
 
-if ((CMAKE_MAJOR_VERSION GREATER_EQUAL 3 AND CMAKE_MINOR_VERSION GREATER_EQUAL 25)
-    OR CMAKE_MAJOR_VERSION GREATER_EQUAL 4)
-  cmake_policy(SET CMP0140 NEW)
-endif()
+include (CMakePackageConfigHelpers)
+include (FetchContent)
+include (GNUInstallDirs)
 
 option (ICUBABY_COVERAGE "Generate LLVM Source-based Coverage" No)
 option (ICUBABY_CXX17 "Use C++17 (rather than the default C++20)" No)
@@ -40,13 +39,13 @@ option (ICUBABY_FUZZTEST "Enable FuzzTest (if yes, overrides ICUBABY_UNIT_TESTS)
 option (ICUBABY_LIBCXX "Use libc++ rather than libstdc++ (clang only)")
 option (ICUBABY_SANITIZE "Enable undefined behavior- and address-sanitizers where supported" No)
 option (ICUBABY_STANDALONE "A standalone build includes test executables" No)
-option (ICUBABY_UNIT_TESTS "Include unit tests (and the Google Test framework) in the generated build?" Yes)
+# On by default only when icubaby is the top-level project so that clients don't
+# build the tests or download Google Test.
+option (ICUBABY_UNIT_TESTS "Include unit tests (and the Google Test framework) in the generated build?" ${PROJECT_IS_TOP_LEVEL})
 option (ICUBABY_WERROR "Compiler warnings are errors" No)
 
 set (icubaby_project_root "${CMAKE_CURRENT_SOURCE_DIR}")
 list (APPEND CMAKE_MODULE_PATH "${icubaby_project_root}/cmake")
-
-include (FetchContent)
 
 FetchContent_Declare(
   googletest
@@ -71,7 +70,7 @@ if (ICUBABY_FUZZTEST)
   fuzztest_setup_fuzzing_flags ()
 else ()
   if (ICUBABY_UNIT_TESTS)
-    setup_gtest ()
+    icubaby_setup_gtest ()
   endif (ICUBABY_UNIT_TESTS)
 endif (ICUBABY_FUZZTEST)
 enable_testing ()
@@ -89,12 +88,14 @@ add_custom_target (
 set (icubaby_include_dir "${icubaby_project_root}/include")
 set (icubaby_headers "${icubaby_include_dir}/icubaby/icubaby.hpp")
 add_library (icubaby INTERFACE "${icubaby_headers}")
+# The same name that find_package(icubaby) provides, for clients that use
+# add_subdirectory() or FetchContent.
+add_library (icubaby::icubaby ALIAS icubaby)
 target_include_directories (icubaby SYSTEM INTERFACE
   "$<BUILD_INTERFACE:${icubaby_include_dir}>"
   "$<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 set_target_properties (icubaby PROPERTIES PUBLIC_HEADER "${icubaby_headers}")
-include (GNUInstallDirs)
 install (
   TARGETS icubaby
   EXPORT icubaby
@@ -124,10 +125,32 @@ if (ICUBABY_UNIT_TESTS AND TARGET gtest)
   add_subdirectory (unittests)
 endif ()
 
+# Install a CMake package so that clients can use find_package(icubaby) and link
+# with the icubaby::icubaby target. Some clients include icubaby.cmake directly
+# so its location must not change.
+set (icubaby_config_dir "${CMAKE_INSTALL_LIBDIR}/icubaby")
 install (
   EXPORT icubaby
-  DESTINATION "${CMAKE_INSTALL_LIBDIR}/icubaby"
+  DESTINATION "${icubaby_config_dir}"
   NAMESPACE icubaby::
+  COMPONENT icubaby
+)
+configure_package_config_file (
+  "${icubaby_project_root}/cmake/icubabyConfig.cmake.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/icubabyConfig.cmake"
+  INSTALL_DESTINATION "${icubaby_config_dir}"
+)
+write_basic_package_version_file (
+  "${CMAKE_CURRENT_BINARY_DIR}/icubabyConfigVersion.cmake"
+  COMPATIBILITY SameMajorVersion
+  ARCH_INDEPENDENT
+)
+install (
+  FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/icubabyConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/icubabyConfigVersion.cmake"
+  DESTINATION "${icubaby_config_dir}"
+  COMPONENT icubaby
 )
 include (InstallRequiredSystemLibraries)
 set (CPACK_PACKAGE_VENDOR "Paul Bowen-Huggett")

@@ -29,19 +29,21 @@ include (CheckLinkerFlag)
 # If the compiler accepts the command-line flag given by the
 # 'flag' parameter, 'result' is set to flag otherwise to an
 # empty string.
-function(flag_if_available flag result)
+#
+# CMake function names are global: the 'icubaby_' prefix stops our functions from
+# clashing with those of a project that includes icubaby.
+function(icubaby_flag_if_available flag result)
   string(MAKE_C_IDENTIFIER "ICUBABY_HAS_${flag}" flag_var)
   check_cxx_compiler_flag(${flag} ${flag_var})
   if (${flag_var})
-    set(${result} ${flag})
+    set(${result} ${flag} PARENT_SCOPE)
   else()
-    unset(${result})
+    unset(${result} PARENT_SCOPE)
   endif()
-  return(PROPAGATE ${result})
 endfunction()
 
 
-function (setup_target target)
+function (icubaby_setup_target target)
   cmake_parse_arguments (
     arg # prefix
     "" # options
@@ -77,7 +79,7 @@ function (setup_target target)
       -Wno-switch-enum
     )
     foreach(flag IN LISTS extra_flags)
-      flag_if_available(${flag} new_flag)
+      icubaby_flag_if_available(${flag} new_flag)
       list(APPEND clang_warning_options ${new_flag})
     endforeach()
   endif ()
@@ -196,5 +198,5 @@ function (setup_target target)
   if (now_supported)
       target_link_options (${target} PRIVATE "-Wl,-z,now")
   endif()
-endfunction (setup_target)
+endfunction (icubaby_setup_target)
 
