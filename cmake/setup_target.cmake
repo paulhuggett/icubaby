@@ -29,9 +29,6 @@ include (CheckLinkerFlag)
 # If the compiler accepts the command-line flag given by the
 # 'flag' parameter, 'result' is set to flag otherwise to an
 # empty string.
-#
-# CMake function names are global: the 'icubaby_' prefix stops our functions from
-# clashing with those of a project that includes icubaby.
 function(icubaby_flag_if_available flag result)
   string(MAKE_C_IDENTIFIER "ICUBABY_HAS_${flag}" flag_var)
   check_cxx_compiler_flag(${flag} ${flag_var})
@@ -113,11 +110,12 @@ function (icubaby_setup_target target)
     -D_FORTIFY_SOURCE=3
   )
 
-  if (LINUX)
+  # The LINUX variable was not added until CMake 3.25.
+  if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # TODO: On AArch64 use -mbranch-protection=standard?
     list (APPEND clang_options -fstack-clash-protection -fcf-protection=full)
     list (APPEND gcc_options  -fstack-clash-protection -fcf-protection=full)
-  endif (LINUX)
+  endif ()
 
   if (ICUBABY_WERROR)
     list (APPEND clang_options -Werror)
